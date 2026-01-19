@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HK-POOLS | ULTIMATE NEURAL PERSISTENT SYSTEM</title>
+    <style>
+        :root { 
+            --gold: #ffd700; --red: #ff3e3e; --bg: #0a0c10; 
+            --panel: #161b22; --border: #30363d; --text: #c9d1d9;
+        }
+
+        body { 
+            background-color: var(--bg); color: var(--text); 
+            font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; 
+            display: flex; flex-direction: column; align-items: center; 
+        }
+
+        .main-container { width: 100%; max-width: 900px; }
+
+        .sync-panel { 
+            background: var(--panel); border: 1px solid var(--border); 
+            border-radius: 12px; overflow: hidden; margin-bottom: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .clock-header { 
+            background: #21262d; padding: 20px; text-align: center; border-bottom: 2px solid var(--gold);
+        }
+
+        #hk-clock { font-size: 50px; font-weight: bold; color: white; margin: 0; font-family: monospace; }
+        #hk-date { color: var(--gold); font-size: 16px; margin-top: 5px; font-weight: bold; }
+
+        .draw-area { padding: 40px; text-align: center; background: radial-gradient(circle, #1c2128, #0a0c10); }
+        .ball-row { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+        .ball { 
+            width: 70px; height: 70px; background: white; color: black; 
+            border-radius: 10px; display: flex; align-items: center; justify-content: center; 
+            font-size: 38px; font-weight: 900; border-bottom: 5px solid #999;
+        }
+
+        .btn-draw { 
+            background: var(--gold); border: none; padding: 18px 50px; 
+            font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer;
+            transition: 0.3s; text-transform: uppercase;
+        }
+        .btn-draw:hover { transform: scale(1.02); background: white; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); }
+
+        .history-panel { 
+            background: var(--panel); border: 1px solid var(--border); 
+            border-radius: 12px; padding: 20px; 
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #21262d; color: var(--gold); padding: 12px; text-align: left; font-size: 12px; text-transform: uppercase; border: 1px solid var(--border); }
+        td { padding: 12px; border: 1px solid var(--border); font-family: monospace; font-size: 14px; }
+        
+        .res-num { color: var(--gold); font-weight: bold; font-size: 18px; letter-spacing: 2px; }
+        .ref-badge { font-size: 10px; background: #30363d; padding: 2px 6px; border-radius: 4px; color: #8b949e; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="sync-panel">
+        <div class="clock-header">
+            <div id="hk-clock">00:00:00</div>
+            <div id="hk-date">SYNCING...</div>
+        </div>
+
+        <div class="draw-area">
+            <div class="ball-row" id="ball-container">
+                <div class="ball">?</div><div class="ball">?</div>
+                <div class="ball">?</div><div class="ball">?</div>
+            </div>
+            <button class="btn-draw" onclick="executeNeuralDraw()">EXECUTE NEURAL DRAW</button>
+        </div>
+    </div>
+
+    <div class="history-panel">
+        <h3 style="margin-top:0; display: flex; justify-content: space-between;">
+            DATABASE RIWAYAT REAL-TIME 
+            <span class="ref-badge">REFERENCE DATA LOADED</span>
+        </h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hari</th>
+                        <th>Tanggal/Waktu (HKT)</th>
+                        <th>Status</th>
+                        <th>Hasil Angka</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATA REFERENSI (Hanya sebagai basis pola, bukan acuan kaku)
+    const refData = ["5760","0279","9006","0141","6393","2704","5386","8962","4578","3045","2953","6474","9781","7268","9873","8336","5046","6293","0682","3900","2763","3357","2734","4257","6909","7528","2468","9089","3761","0740","2696","4230","1856","5658","6483","0560","1749","2203","8589","0810","6764","7050","5418","2240","1943","1161","0420","4912","8799","6656","9015","2161","6958","5064","4927","5832","3009","0646","8480","9195","1718","7851","4224","3606","5845","9583","0741","8087","7963","5735","1806","3648","4969","6191","7650","3054","8021","5377","1882","0679","3783","4244","9640","5404","0569","7936","2553","7238","4370","5164","9311","8349","1825","2236","8182","5917","5321","0658","4823","9767","0209","1501","7445","8070","3736","2138","9614","6459","7616","6278","9413","8322","1967","6802","7664","3086","2397","0623","2374","4955","1611","9352","6818","3133","7860","5061","8876","4609","5163","6500","0191","3612","5266","9956","3535","0752","6198","3175","2523","5702","8876","2969","1571","8395","3631","0852","7912","9690","6737","1680","6542","7138","6949","3866","1127","6755","7212","4840","2976","9480","9759","8904","7307","6315","9129","8804","2648","8440","2194","3122","4871","1228","9447","9672","0904","0621","6403","0277","0641","0872","2086","5765","8400","2241","3683","6204","2856","6021","4669","7712","9345","1120","1980","0533","3890","5475","4706","1434","2047","7268","0524","9865","8280","5156","7743","4829","3554","2992","9510","5798","1645","7537","2284","0870","4702","6259","8695","2767","3904","1512","4810","9158","5447","8296","2529","7325","8132","6585","2010","3858","1690","0737","4020","3242","9144","2471","6434","1026","2105","4988","7101","3351","4899","0773","4480","0927","6134","2279","7000","3636","0170","2961","7562","6299","8255","1140","5888","7693","9824","5769","6448","3485","7827","8269","8494","1075","8959","8294","2148","7088","2595","6482","5669","1033","8040","0273","8628","7176","6397","2629","0440","8877","1792","8089","4674","9611","8450","4870","5933","4352","7937","0138","7415","3377","4639","3598","2500","3769","2024","0636","8740","4892","8433","7528","6442","9626","9370","5598","4452","4295","8799","1585","3642","1903","3358","1452","0380","5277","1637","1499","8992","0451","2263","6987","7070","1567","9804","5902","3265","1026","9651","3872","9680","1825","6834","6176","2243","1563","5170","8221","7896","9231","3370","1885","6349","4308","3934","7993","0371","1107","6865","3894","6650","1321","7085","3941","8726","7307","9430","1876","0690","3493","7132","8082","7003","5655","7608","3849","8909","8448","9184","4864","5730","5991","9766","7005","8551","0940","3688","4043","9301","4967","5889","9385","2771"];
+
+    const namaHari = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+    const namaBulan = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
+
+    function updateClock() {
+        const now = new Date();
+        const hk = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' }));
+        
+        document.getElementById('hk-clock').innerText = hk.toLocaleTimeString('en-GB', { hour12: false });
+        document.getElementById('hk-date').innerText = `${namaHari[hk.getDay()]}, ${hk.getDate()} ${namaBulan[hk.getMonth()]} ${hk.getFullYear()}`;
+    }
+
+    function executeNeuralDraw() {
+        const balls = document.querySelectorAll('.ball');
+        const btn = document.querySelector('.btn-draw');
+        btn.disabled = true;
+
+        let frame = 0;
+        const anim = setInterval(() => {
+            balls.forEach(b => b.innerText = Math.floor(Math.random() * 10));
+            frame++;
+            if(frame > 40) {
+                clearInterval(anim);
+                generateFinalResult();
+                btn.disabled = false;
+            }
+        }, 50);
+    }
+
+    function generateFinalResult() {
+        const now = new Date();
+        const hk = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' }));
+        const ms = hk.getMilliseconds();
+
+        // LOGIKA NEURAL: Mencampur referensi data dengan entropy waktu
+        // Mengambil sampel acak dari referensi untuk mempengaruhi bobot
+        const randomRef = refData[Math.floor(Math.random() * refData.length)];
+        
+        let finalNum = "";
+        for(let i=0; i<4; i++) {
+            // Campuran angka referensi + milidetik
+            const logic = (parseInt(randomRef[i]) + Math.floor(ms / (i + 7))) % 10;
+            finalNum += logic;
+        }
+
+        // Display
+        const balls = document.querySelectorAll('.ball');
+        finalNum.split('').forEach((n, i) => balls[i].innerText = n);
+
+        // Save
+        const entry = {
+            hari: namaHari[hk.getDay()],
+            waktu: `${hk.getDate()} ${namaBulan[hk.getMonth()]} ${hk.getFullYear()} | ${document.getElementById('hk-clock').innerText}`,
+            angka: finalNum
+        };
+
+        const history = JSON.parse(localStorage.getItem('hk_neural_history')) || [];
+        history.unshift(entry);
+        localStorage.setItem('hk_neural_history', JSON.stringify(history));
+        renderTable();
+    }
+
+    function renderTable() {
+        const history = JSON.parse(localStorage.getItem('hk_neural_history')) || [];
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = history.map(item => `
+            <tr>
+                <td>${item.hari}</td>
+                <td>${item.waktu}</td>
+                <td><span class="ref-badge">VERIFIED</span></td>
+                <td class="res-num">${item.angka}</td>
+            </tr>
+        `).join('');
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    renderTable();
+</script>
+
+</body>
+</html>
